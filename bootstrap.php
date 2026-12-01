@@ -2,14 +2,15 @@
 
 use Core\App;
 use Core\Container;
-use Core\DatabaseDAOImpl;
+use Core\FactoryPattern\DatabaseDAOFactory;
+use Core\FactoryPattern\DatabaseDAOImpl;
 
 $container = new Container();
 
-$container->bind('Core\DatabaseDAOImpl', function () {
+$container->bind('Core\FactoryPattern\DatabaseDAOImpl', function () {
     $config = require base_path('config.php');
 
-    return new DatabaseDAOImpl($config['database']);
+    return DatabaseDAOFactory::create('database', $config['database']);
 });
 
 App::setContainer($container);

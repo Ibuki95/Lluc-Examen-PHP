@@ -3,13 +3,12 @@
 namespace Http\controllers\notes;
 
 use Core\App;
-use Core\DatabaseDAOImpl;
+use Core\FactoryPattern\DatabaseDAOImpl;
 use Core\Validator;
 
 class NotesController
 {
     private $db;
-    private $currentUserId = 1;
 
     public function __construct()
     {
@@ -30,7 +29,7 @@ class NotesController
             'id' => $_POST['id']
         ])->findOrFail();
 
-        authorize($note['user_id'] === $this->currentUserId);
+        authorize($note['user_id'] === $this->getCurrentUserId());
 
         $this->db->query('delete from notes where id = :id', [
             'id' => $_POST['id']
@@ -46,7 +45,7 @@ class NotesController
             'id' => $_GET['id']
         ])->findOrFail();
 
-        authorize($note['user_id'] === $this->currentUserId);
+        authorize($note['user_id'] === $this->getCurrentUserId());
 
         view("notes/edit.view.php", [
             'heading' => 'Edit Note',
@@ -57,7 +56,9 @@ class NotesController
 
     public function index()
     {
-        $notes = $this->db->query('select * from notes where user_id = 1')->get();
+        $notes = $this->db->query('select * from notes where user_id = :id', [
+            'id' => $this->getCurrentUserId()
+        ])->get();
 
         view("notes/index.view.php", [
             'heading' => 'My Notes',
@@ -71,7 +72,7 @@ class NotesController
             'id' => $_GET['id']
         ])->findOrFail();
 
-        authorize($note['user_id'] === $this->currentUserId);
+        authorize($note['user_id'] === $this->getCurrentUserId());
 
         view("notes/show.view.php", [
             'heading' => 'Note',
@@ -96,7 +97,7 @@ class NotesController
 
         $this->db->query('INSERT INTO notes(body, user_id) VALUES(:body, :user_id)', [
             'body' => $_POST['body'],
-            'user_id' => 1
+            'user_id' => $this->getCurrentUserId()
         ]);
 
         header('location: /notes');
@@ -111,7 +112,7 @@ class NotesController
         ])->findOrFail();
 
     // authorize that the current user can edit the note
-        authorize($note['user_id'] === $this->currentUserId);
+        authorize($note['user_id'] === $this->getCurrentUserId());
 
     // validate the form
         $errors = [];
@@ -139,4 +140,7 @@ class NotesController
         die();
     }
 
+    private function getCurrentUserId(){
+        return $_SESSION['user']['id'];
+    }
 }

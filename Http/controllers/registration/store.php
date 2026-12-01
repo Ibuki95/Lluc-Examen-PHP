@@ -2,7 +2,7 @@
 
 use Core\App;
 use Core\Authenticator;
-use Core\DatabaseDAOImpl;
+use Core\FactoryPattern\DatabaseDAOImpl;
 use Core\Validator;
 
 $db = App::resolve(DatabaseDAOImpl::class);

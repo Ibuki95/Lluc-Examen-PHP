@@ -2,20 +2,18 @@
 
 namespace Core;
 
-use Core\Middleware\Authenticated;
-use Core\Middleware\Guest;
 use Core\Middleware\Middleware;
-use Http\controllers\notes\NotesController;
 
 class Router
 {
     protected $routes = [];
 
-    public function add($method, $uri, $controller)
+    public function add($method, $uri, $controller, $action = null)
     {
         $this->routes[] = [
             'uri' => $uri,
             'controller' => $controller,
+            'action' => $action,
             'method' => $method,
             'middleware' => null
         ];
@@ -23,29 +21,29 @@ class Router
         return $this;
     }
 
-    public function get($uri, $controller)
+    public function get($uri, $controller, $action = null)
     {
-        return $this->add('GET', $uri, $controller);
+        return $this->add('GET', $uri, $controller, $action);
     }
 
-    public function post($uri, $controller)
+    public function post($uri, $controller, $action = null)
     {
-        return $this->add('POST', $uri, $controller);
+        return $this->add('POST', $uri, $controller, $action);
     }
 
-    public function delete($uri, $controller)
+    public function delete($uri, $controller, $action = null)
     {
-        return $this->add('DELETE', $uri, $controller);
+        return $this->add('DELETE', $uri, $controller, $action);
     }
 
-    public function patch($uri, $controller)
+    public function patch($uri, $controller, $action = null)
     {
-        return $this->add('PATCH', $uri, $controller);
+        return $this->add('PATCH', $uri, $controller, $action);
     }
 
-    public function put($uri, $controller)
+    public function put($uri, $controller, $action = null)
     {
-        return $this->add('PUT', $uri, $controller);
+        return $this->add('PUT', $uri, $controller, $action);
     }
 
     public function only($key)
@@ -61,8 +59,11 @@ class Router
             if ($route['uri'] === $uri && $route['method'] === strtoupper($method)) {
                 Middleware::resolve($route['middleware']);
 
-                if($route['controller'] === 'NotesController.php') {
-                    $this->handleNotes($uri, $method);
+                if ($route['action'] !== null) {
+                    $class = str_replace('.php', '', $route['controller']);
+                    $action = $route['action'];
+
+                    (new $class())->$action();
                     return;
                 }
 
@@ -85,33 +86,5 @@ class Router
         require base_path("views/{$code}.php");
 
         die();
-    }
-
-    public function handleNotes($uri, $method){
-        $instance = new NotesController();
-
-        if($method === 'GET'){
-            if ($uri == "/notes"){
-                $instance->index();
-            } elseif ($uri == "/note"){
-                $instance->show();
-            } elseif ($uri == "/notes/create"){
-                $instance->create();
-            }
-
-            $instance->edit();
-        }
-
-        if($method === 'POST'){
-            $instance->store();
-        }
-
-        if($method === 'PATCH'){
-            $instance->update();
-        }
-
-        if($method === 'DELETE'){
-            $instance->destroy();
-        }
     }
 }
